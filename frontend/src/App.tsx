@@ -2941,7 +2941,7 @@ function MainApp() {
 
                 {/* Hỗ trợ hotline item */}
                 <a
-                  href="tel:0904521297"
+                  href="tel:0779966349"
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -2972,7 +2972,7 @@ function MainApp() {
                     </div>
                     <div>
                       <div style={{ fontSize: 14.5, fontWeight: 700, color: '#0f172a' }}>Hỗ trợ tài xế 24/7</div>
-                      <div style={{ fontSize: 12, color: '#64748b', marginTop: 1 }}>Hotline Admin tiếp nhận xử lý nhanh</div>
+                      <div style={{ fontSize: 12, color: '#64748b', marginTop: 1 }}>0779966349 · Hotline hỗ trợ</div>
                     </div>
                   </div>
                   <span style={{ fontSize: 18, color: '#94a3b8', fontWeight: 600 }}>›</span>
