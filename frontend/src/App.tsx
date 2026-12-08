@@ -991,6 +991,13 @@ function MainApp() {
   const [showDriverDashboard, setShowDriverDashboard] = useState(false);
   const [showPricingModal, setShowPricingModal] = useState(false);
   const [showDownloadPage, setShowDownloadPage] = useState(false);
+  const [pendingAppDownload, setPendingAppDownload] = useState(false);
+  useEffect(() => {
+    if (user && pendingAppDownload) {
+      setPendingAppDownload(false);
+      setShowDownloadPage(true);
+    }
+  }, [user, pendingAppDownload]);
   const [selectedPlan, setSelectedPlan] = useState<string>('1y');
   const [showWelcomeModal, setShowWelcomeModal] = useState(false);
   const [tourStep, setTourStep] = useState<1 | 2 | null>(null);
@@ -1131,6 +1138,7 @@ function MainApp() {
   const [pendingRegister, setPendingRegister] = useState<{ name: string; phone: string; password: string; carType: string; carYear: string } | null>(null)
   const [bankConfig, setBankConfig] = useState<{ bankCode?: string; bankName?: string; accountNo?: string; accountName?: string }>({});
   const [activeNavTab, setActiveNavTab] = useState<'home' | 'rides' | 'income' | 'profile' | 'messages'>('home');
+  const [visibleRidesCount, setVisibleRidesCount] = useState<number>(20);
   const [showBalance, setShowBalance] = useState(true);
   const [driverIncomeData, setDriverIncomeData] = useState<{ totalIncome: number } | null>(null);
   const [driverStatsData, setDriverStatsData] = useState<{ monthlyTrips: number; totalTrips: number; balance: number; fakeCompletedTrips?: number } | null>(null);
@@ -1361,7 +1369,7 @@ function MainApp() {
     const loadRequests = async () => {
       try {
         // Fetch all waiting requests (up to 500 items across all regions)
-        const res = await requestsAPI.getAllRequests({ status: 'waiting', limit: 500, all: true })
+        const res = await requestsAPI.getAllRequests({ status: 'waiting', limit: 60 })
         const list = Array.isArray(res.data?.requests) ? res.data.requests : []
         // Sort newest first so các cuốc mới luôn nằm trên cùng
         list.sort((a: any, b: any) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
@@ -2208,6 +2216,7 @@ function MainApp() {
 
           {/* Fake Notifications Section: hiển thị toàn bộ các cuốc xe ảo do admin thêm theo vùng miền */}
           <FakeNotificationBanner
+            onDownloadApp={() => { setTourStep(null); setShowPricingModal(true); }}
             user={user}
             region={activeRequestRegion}
             onRequireAuth={() => {
@@ -2266,8 +2275,37 @@ function MainApp() {
                 </div>
 
                 <div className="modern-rides-list">
-                  {displayRides.map((req) => renderModernRideCard(req))}
+                  {displayRides.slice(0, 12).map((req) => renderModernRideCard(req))}
                 </div>
+                {displayRides.length > 12 && (
+                  <div style={{ textAlign: 'center', marginTop: '14px' }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveNavTab('rides');
+                        setRidesSubFilter('all');
+                      }}
+                      style={{
+                        width: '100%',
+                        padding: '12px 16px',
+                        backgroundColor: '#f1f5f9',
+                        border: '1px solid #e2e8f0',
+                        borderRadius: '12px',
+                        color: '#0f172a',
+                        fontWeight: 700,
+                        fontSize: '14px',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px'
+                      }}
+                    >
+                      <span>Xem thêm tất cả {displayRides.length} chuyến xe ({regionLabels[activeRequestRegion]})</span>
+                      <span style={{ fontSize: '16px' }}>›</span>
+                    </button>
+                  </div>
+                )}
               </div>
             );
           })()}
@@ -2409,7 +2447,33 @@ function MainApp() {
 
               const displayList = filtered.length > 0 ? filtered : sampleFallbackRides.filter(s => s.region === activeRequestRegion);
 
-              return displayList.map((req) => renderModernRideCard(req));
+              return (
+                <>
+                  {displayList.slice(0, visibleRidesCount).map((req) => renderModernRideCard(req))}
+                  {displayList.length > visibleRidesCount && (
+                    <div style={{ textAlign: 'center', margin: '16px 0 32px' }}>
+                      <button
+                        type="button"
+                        onClick={() => setVisibleRidesCount((prev) => prev + 20)}
+                        style={{
+                          width: '100%',
+                          padding: '13px 20px',
+                          backgroundColor: '#00b14f',
+                          color: '#ffffff',
+                          border: 'none',
+                          borderRadius: '12px',
+                          fontWeight: 700,
+                          fontSize: '14px',
+                          cursor: 'pointer',
+                          boxShadow: '0 4px 12px rgba(0, 177, 79, 0.25)'
+                        }}
+                      >
+                        Tải thêm 20 chuyến xe nữa (còn {displayList.length - visibleRidesCount} chuyến)
+                      </button>
+                    </div>
+                  )}
+                </>
+              );
             })()}
           </div>
         </div>
@@ -3671,8 +3735,7 @@ function MainApp() {
         </>
       )}
 
-      {user && (
-        <>
+      <>
           <AppPricingModal 
             isOpen={showPricingModal} 
             onClose={() => {
@@ -3682,7 +3745,12 @@ function MainApp() {
             onConfirm={(plan) => {
               setSelectedPlan(plan.id);
               setShowPricingModal(false);
-              setShowDownloadPage(true);
+              if (user) {
+                setShowDownloadPage(true);
+              } else {
+                setPendingAppDownload(true);
+                setAuthModal('login');
+              }
               if (tourStep === 2) handleCloseTour();
             }}
             isTourStep2={tourStep === 2}
@@ -3690,7 +3758,7 @@ function MainApp() {
             onTourNext={handleCloseTour}
           />
 
-          {showDownloadPage && (
+          {user && showDownloadPage && (
             <DownloadAppPage 
               user={user}
               plan={selectedPlan || '1y'}
@@ -3705,8 +3773,7 @@ function MainApp() {
               onBack={() => setShowDownloadPage(false)} 
             />
           )}
-        </>
-      )}
+      </>
 
       {/* Error Popup */}
       <AnimatePresence>

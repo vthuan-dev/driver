@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useVietnamClock } from '../../../hooks/useVietnamClock';
 import type { FakeNotification } from './FakeNotificationsTab';
 
 type FormData = {
@@ -46,13 +47,8 @@ const provincesByRegion: Record<string, string[]> = {
   ]
 };
 
-const getTwoDaysLaterDate = (): string => {
-  const d = new Date();
-  d.setDate(d.getDate() + 2);
-  return d.toISOString().split('T')[0];
-};
-
 const FakeNotificationForm = ({ template, onSubmit, onCancel }: Props) => {
+  const clock = useVietnamClock();
   const [formData, setFormData] = useState<FormData>({
     region: 'north',
     startPoint: '',
@@ -62,7 +58,7 @@ const FakeNotificationForm = ({ template, onSubmit, onCancel }: Props) => {
     startDetail: '',
     endDetail: '',
     displayTime: '08:00',
-    displayDate: getTwoDaysLaterDate(),
+    displayDate: clock.date,
     carType: '7',
     price: 0,
     isActive: true,
@@ -119,7 +115,7 @@ const FakeNotificationForm = ({ template, onSubmit, onCancel }: Props) => {
     e.preventDefault();
     
     if (validate()) {
-      onSubmit(formData);
+      onSubmit({ ...formData, displayTime: clock.time, displayDate: clock.date });
     }
   };
 
@@ -252,24 +248,24 @@ const FakeNotificationForm = ({ template, onSubmit, onCancel }: Props) => {
 
         <div className="form-row">
           <div className="form-group">
-            <label>Giờ hiển thị *</label>
+            <label>Giờ hiển thị (tự động)</label>
             <input
               type="time"
-              value={formData.displayTime}
-              onChange={(e) => handleChange('displayTime', e.target.value)}
+              value={clock.time}
+              readOnly
               required
             />
             {errors.displayTime && <span className="error-text">{errors.displayTime}</span>}
           </div>
 
           <div className="form-group">
-            <label>Ngày hiển thị (tùy chọn)</label>
+            <label>Ngày hiển thị (tự động)</label>
             <input
               type="date"
-              value={formData.displayDate}
-              onChange={(e) => handleChange('displayDate', e.target.value)}
+              value={clock.date}
+              readOnly
             />
-            <span style={{ fontSize: '12px', color: '#6b7280', marginTop: '4px', display: 'block' }}>Để trống nếu không muốn hiển thị ngày</span>
+            <span style={{ fontSize: '12px', color: '#6b7280', marginTop: '4px', display: 'block' }}>Ngày và giờ tự cập nhật theo thời gian hiện tại ở Việt Nam.</span>
           </div>
 
           <div className="form-group">

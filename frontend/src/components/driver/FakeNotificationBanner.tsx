@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { driverFakeNotificationsAPI } from '../../services/api';
 import './DriverDashboard.css';
+import { useVietnamClock } from '../../hooks/useVietnamClock';
 import { getPlaceImage } from './FeaturedRidesSection';
 
 type Props = {
@@ -12,6 +13,7 @@ type Props = {
   region?: 'north' | 'central' | 'south';
   limit?: number;
   onRequireAuth?: () => void;
+  onDownloadApp: () => void;
   onRegisterClick?: () => void;
   onViewAllClick?: () => void;
 };
@@ -20,13 +22,12 @@ const FakeNotificationBanner = ({
   user,
   region = 'north',
   limit,
-  onRequireAuth,
+  onDownloadApp,
   onViewAllClick,
 }: Props) => {
   const [fakeNotifications, setFakeNotifications] = useState<any[]>([]);
   const [loadingNotifications, setLoadingNotifications] = useState(false);
-  const [acceptingNotificationId, setAcceptingNotificationId] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState('');
+  const clock = useVietnamClock();
   const [showErrorPopup, setShowErrorPopup] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -86,56 +87,6 @@ const FakeNotificationBanner = ({
     };
   }, [user?.status, region]);
 
-  const handleAcceptFakeNotification = async (notificationId: string) => {
-    try {
-      setAcceptingNotificationId(notificationId);
-      await driverFakeNotificationsAPI.acceptFakeNotification(notificationId);
-    } catch (error: any) {
-      const message = error.response?.data?.message || error.message || 'Đã có tài xế nhận cuốc, vui lòng đợi cuốc tiếp theo';
-      setErrorMessage(message);
-      setShowErrorPopup(true);
-      setTimeout(() => {
-        setFakeNotifications((prev) => prev.filter((n) => n._id !== notificationId && n.id !== notificationId));
-        setShowErrorPopup(false);
-      }, 3000);
-    } finally {
-      setAcceptingNotificationId(null);
-    }
-  };
-
-  const handleRideClick = (notification: any) => {
-    if (!user || user.status !== 'approved') {
-      if (onRequireAuth) onRequireAuth();
-      return;
-    }
-    handleAcceptFakeNotification(notification._id || notification.id);
-  };
-
-  const formatRideDate = (notification: any) => {
-    let d = new Date();
-    if (notification.displayDate) {
-      const rawDateStr = String(notification.displayDate).trim();
-      if (rawDateStr.includes('/')) {
-        const parts = rawDateStr.split('/');
-        if (parts.length === 3) {
-          d = new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
-        } else {
-          d = new Date(rawDateStr);
-        }
-      } else {
-        d = new Date(rawDateStr);
-      }
-    }
-    if (isNaN(d.getTime())) {
-      d = new Date();
-    }
-    const weekday = d.toLocaleDateString('vi-VN', { weekday: 'long' });
-    const weekdayCap = weekday.charAt(0).toUpperCase() + weekday.slice(1);
-    const dateStr = d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    const time = notification.displayTime || '09:00';
-    return `${time} · ${weekdayCap}, ${dateStr}`;
-  };
-
   // Hiển thị đầy đủ số lượng cuốc xe ảo do admin tạo (render tương ứng số cuốc admin thêm)
   const displayList = limit ? fakeNotifications.slice(0, limit) : fakeNotifications;
 
@@ -192,7 +143,7 @@ const FakeNotificationBanner = ({
               <div className="ride-card-header">
                 <span className="ride-time-wrap">
                   <span className="ride-time-icon">🕐</span>
-                  <span className="ride-time-text">{formatRideDate(notification)}</span>
+                  <span className="ride-time-text">{clock.label}</span>
                 </span>
                 <span className="ride-latest-badge" style={{ fontSize: '11px', padding: '3px 8px', fontWeight: 700 }}>
                   ⚡ Cuốc hot
@@ -335,10 +286,9 @@ const FakeNotificationBanner = ({
               <button
                 type="button"
                 className="accept-ride-btn"
-                onClick={() => handleRideClick(notification)}
-                disabled={acceptingNotificationId === notification._id}
+                onClick={() => setShowErrorPopup(true)}
               >
-                {acceptingNotificationId === notification._id ? 'Đang xử lý...' : 'Nhận chuyến ngay ›'}
+                Nhận chuyến ngay ›
               </button>
             </motion.div>
           ))}
@@ -350,6 +300,9 @@ const FakeNotificationBanner = ({
         {showErrorPopup && (
           <motion.div
             className="error-popup-overlay"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Tải ứng dụng tài xế"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -381,14 +334,14 @@ const FakeNotificationBanner = ({
                 boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
               }}
             >
-              <div style={{ fontSize: '40px', marginBottom: '10px' }}>⚠️</div>
-              <h3 style={{ color: '#e74c3c', marginBottom: '10px', fontSize: '18px' }}>Rất tiếc!</h3>
+              <div style={{ fontSize: '40px', marginBottom: '10px' }}>📲</div>
+              <h3 style={{ color: '#e74c3c', marginBottom: '10px', fontSize: '18px' }}>Tải ứng dụng tài xế</h3>
               <p style={{ color: '#333', marginBottom: '20px', lineHeight: '1.5', fontSize: '14px' }}>
-                {errorMessage}
+                Bạn vui lòng tải app để nhận thông tin cuốc này. Chọn gói 400.000đ/năm hoặc 1.000.000đ/vĩnh viễn để tải và sử dụng ứng dụng.
               </p>
               <button
                 type="button"
-                onClick={() => setShowErrorPopup(false)}
+                onClick={() => { setShowErrorPopup(false); onDownloadApp(); }}
                 style={{
                   background: '#00b14f',
                   color: 'white',
@@ -401,7 +354,11 @@ const FakeNotificationBanner = ({
                   cursor: 'pointer'
                 }}
               >
-                Đóng
+                Chọn gói và tải app
+              </button>
+              <button type="button" onClick={() => setShowErrorPopup(false)}
+                style={{ marginTop: 12, background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}>
+                Để sau
               </button>
             </motion.div>
           </motion.div>

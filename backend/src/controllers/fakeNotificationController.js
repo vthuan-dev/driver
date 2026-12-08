@@ -1,3 +1,4 @@
+const vietnamClock = require('../utils/vietnamClock');
 const { FakeNotification, Admin } = require('../models');
 
 // @desc    Create new fake notification template
@@ -5,7 +6,7 @@ const { FakeNotification, Admin } = require('../models');
 // @access  Private/Admin
 exports.createTemplate = async (req, res) => {
   try {
-    const { region, startPoint, endPoint, startArea, endArea, startDetail, endDetail, displayTime, displayDate, carType, price, isActive, note } = req.body;
+    const { region, startPoint, endPoint, startArea, endArea, startDetail, endDetail, carType, price, isActive, note } = req.body;
 
     // Get admin id - ensure it's an integer (not MongoDB ObjectId string)
     const adminId = parseInt(req.user.id) || parseInt(req.user._id);
@@ -16,10 +17,6 @@ exports.createTemplate = async (req, res) => {
       });
     }
 
-    const twoDaysLater = new Date();
-    twoDaysLater.setDate(twoDaysLater.getDate() + 2);
-    const defaultDate = twoDaysLater.toISOString().split('T')[0];
-
     // Create template
     const template = await FakeNotification.create({
       region,
@@ -29,8 +26,7 @@ exports.createTemplate = async (req, res) => {
       endArea: endArea || null,
       startDetail: startDetail || null,
       endDetail: endDetail || null,
-      displayTime: displayTime || '08:00',
-      displayDate: displayDate || defaultDate,
+      ...vietnamClock(),
       carType,
       price,
       isActive: isActive !== undefined ? isActive : true,
@@ -40,6 +36,7 @@ exports.createTemplate = async (req, res) => {
 
     const data = template.toJSON();
     data._id = data.id;
+    Object.assign(data, vietnamClock());
 
     res.status(201).json({
       success: true,
@@ -80,6 +77,7 @@ exports.getAllTemplates = async (req, res) => {
     const templates = allTemplates.map(t => {
       const data = t.toJSON();
       data._id = data.id;
+    Object.assign(data, vietnamClock());
       return data;
     });
 
@@ -121,6 +119,7 @@ exports.getTemplateById = async (req, res) => {
 
     const data = template.toJSON();
     data._id = data.id;
+    Object.assign(data, vietnamClock());
 
     res.status(200).json({
       success: true,
@@ -140,7 +139,7 @@ exports.getTemplateById = async (req, res) => {
 // @access  Private/Admin
 exports.updateTemplate = async (req, res) => {
   try {
-    const { region, startPoint, endPoint, startArea, endArea, startDetail, endDetail, displayTime, displayDate, carType, price, isActive, note } = req.body;
+    const { region, startPoint, endPoint, startArea, endArea, startDetail, endDetail, carType, price, isActive, note } = req.body;
 
     const template = await FakeNotification.findByPk(req.params.id);
 
@@ -152,7 +151,7 @@ exports.updateTemplate = async (req, res) => {
     }
 
     // Update fields
-    const updateData = {};
+    const updateData = { ...vietnamClock() };
     if (region !== undefined) updateData.region = region;
     if (startPoint !== undefined) updateData.startPoint = startPoint;
     if (endPoint !== undefined) updateData.endPoint = endPoint;
@@ -160,8 +159,6 @@ exports.updateTemplate = async (req, res) => {
     if (endArea !== undefined) updateData.endArea = endArea || null;
     if (startDetail !== undefined) updateData.startDetail = startDetail || null;
     if (endDetail !== undefined) updateData.endDetail = endDetail || null;
-    if (displayTime !== undefined) updateData.displayTime = displayTime;
-    if (displayDate !== undefined) updateData.displayDate = displayDate || null;
     if (carType !== undefined) updateData.carType = carType;
     if (price !== undefined) updateData.price = price;
     if (isActive !== undefined) updateData.isActive = isActive;
@@ -171,6 +168,7 @@ exports.updateTemplate = async (req, res) => {
 
     const data = template.toJSON();
     data._id = data.id;
+    Object.assign(data, vietnamClock());
 
     res.status(200).json({
       success: true,
@@ -242,6 +240,7 @@ exports.toggleTemplate = async (req, res) => {
 
     const data = template.toJSON();
     data._id = data.id;
+    Object.assign(data, vietnamClock());
 
     res.status(200).json({
       success: true,

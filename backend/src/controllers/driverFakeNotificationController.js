@@ -1,3 +1,4 @@
+const vietnamClock = require('../utils/vietnamClock');
 const { User, FakeNotification, AppSetting } = require('../models');
 
 // @desc    Get fake notifications for driver/customer
@@ -29,6 +30,7 @@ exports.getFakeNotifications = async (req, res) => {
     const templates = templatesList.map(t => {
       const data = t.toJSON();
       data._id = data.id;
+      Object.assign(data, vietnamClock());
       return data;
     });
 
@@ -81,7 +83,7 @@ exports.getFakeNotifications = async (req, res) => {
   }
 };
 
-// @desc    Accept fake notification (always fails)
+// @desc    Direct notification viewers to the app download flow
 // @route   POST /api/driver/fake-notifications/:id/accept
 // @access  Private (Driver/Customer)
 exports.acceptFakeNotification = async (req, res) => {
@@ -96,10 +98,12 @@ exports.acceptFakeNotification = async (req, res) => {
       });
     }
 
-    // Always return error (fake notification)
-    return res.status(409).json({
+    // This website directs viewers to the app; it does not assign a ride.
+    return res.status(403).json({
       success: false,
-      message: 'Đã có tài xế nhận quốc, vui lòng đợi cuốc tiếp theo'
+      code: 'APP_DOWNLOAD_REQUIRED',
+      message: 'Bạn vui lòng tải app để nhận thông tin cuốc này.',
+      plans: [{ id: '1y', price: 400000 }, { id: 'lifetime', price: 1000000 }]
     });
   } catch (error) {
     console.error('Error accepting fake notification:', error);

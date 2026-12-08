@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { useVietnamClock } from '../../../hooks/useVietnamClock';
 import type { FakeNotification } from './FakeNotificationsTab';
 
 type Props = {
@@ -9,6 +10,7 @@ type Props = {
 };
 
 const FakeNotificationCard = ({ template, onEdit, onDelete, onToggle }: Props) => {
+  const clock = useVietnamClock();
   return (
     <motion.div 
       className={`fake-notification-card ${template.isActive ? 'active' : 'inactive'}`}
@@ -17,7 +19,7 @@ const FakeNotificationCard = ({ template, onEdit, onDelete, onToggle }: Props) =
       whileHover={{ y: -4 }}
     >
       <div className="card-header">
-        <span className="time">🕐 {template.displayTime}{template.displayDate ? ` ngày ${new Date(template.displayDate).toLocaleDateString('vi-VN')}` : ''}</span>
+        <span className="time">🕐 {clock.label}</span>
         <span className={`status-indicator ${template.isActive ? 'active' : 'inactive'}`}>
           {template.isActive ? '●' : '○'}
         </span>
