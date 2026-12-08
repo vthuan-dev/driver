@@ -1,0 +1,115 @@
+.app-download-guide-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.app-download-guide {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 400px;
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: 20px 24px;
+  border-radius: 20px;
+  background: #fff;
+  color: #111827;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.app-download-guide-close {
+  position: absolute;
+  right: 10px;
+  top: 8px;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #64748b;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.app-download-guide-icon {
+  display: block;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 10px;
+  border-radius: 16px;
+}
+
+.app-download-guide h3 {
+  margin: 0 0 10px;
+  font-size: clamp(18px, 5vw, 23px);
+  line-height: 1.35;
+  font-weight: 800;
+}
+
+.app-download-guide h3 strong { color: #087d37; }
+
+.app-download-guide-highlight {
+  display: inline-block;
+  padding: 5px 18px;
+  border-radius: 999px;
+  background: #e82d35;
+  color: #fff;
+  font-weight: 800;
+  font-size: clamp(16px, 4.5vw, 20px);
+}
+
+.app-download-guide-steps {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.app-download-guide-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.app-download-guide-steps svg {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  color: #00ad49;
+}
+
+.app-download-guide-cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  padding: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: #00b14f;
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.app-download-guide-cta svg { width: 27px; height: 27px; }
+.app-download-guide-cta:hover { background: #009b45; }
+.app-download-guide button:focus-visible { outline: 3px solid #166534; outline-offset: 3px; }

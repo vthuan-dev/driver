@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { driverFakeNotificationsAPI } from '../../services/api';
 import './DriverDashboard.css';
+import './AppDownloadGuide.css';
 import { useVietnamClock } from '../../hooks/useVietnamClock';
 import { getPlaceImage } from './FeaturedRidesSection';
 
@@ -28,8 +29,33 @@ const FakeNotificationBanner = ({
   const [fakeNotifications, setFakeNotifications] = useState<any[]>([]);
   const [loadingNotifications, setLoadingNotifications] = useState(false);
   const clock = useVietnamClock();
-  const [showErrorPopup, setShowErrorPopup] = useState(false);
+  const [showAppGuide, setShowAppGuide] = useState(false);
+  const downloadButtonRef = useRef<HTMLButtonElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (!showAppGuide) return;
+    const previousFocus = document.activeElement as HTMLElement | null;
+    downloadButtonRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowAppGuide(false);
+      if (event.key === 'Tab') {
+        const buttons = document.querySelectorAll<HTMLButtonElement>('.app-download-guide button');
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault(); last?.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault(); first?.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      previousFocus?.focus({ preventScroll: true });
+    };
+  }, [showAppGuide]);
 
   const fetchFakeNotifications = async (currentRegion: string) => {
     try {
@@ -286,7 +312,7 @@ const FakeNotificationBanner = ({
               <button
                 type="button"
                 className="accept-ride-btn"
-                onClick={() => setShowErrorPopup(true)}
+                onClick={() => setShowAppGuide(true)}
               >
                 Nhận chuyến ngay ›
               </button>
@@ -295,70 +321,55 @@ const FakeNotificationBanner = ({
         </div>
       </AnimatePresence>
 
-      {/* Error Popup Modal */}
       <AnimatePresence>
-        {showErrorPopup && (
+        {showAppGuide && (
           <motion.div
-            className="error-popup-overlay"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Tải ứng dụng tài xế"
+            className="app-download-guide-overlay"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            style={{
-              position: 'fixed',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              backgroundColor: 'rgba(0,0,0,0.5)',
-              zIndex: 9999,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center'
-            }}
+            onClick={() => setShowAppGuide(false)}
           >
             <motion.div
-              className="error-popup-content"
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1 }}
-              exit={{ scale: 0.8 }}
-              style={{
-                background: 'white',
-                padding: '20px',
-                borderRadius: '16px',
-                textAlign: 'center',
-                maxWidth: '320px',
-                width: '90%',
-                boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
-              }}
+              className="app-download-guide"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="app-download-guide-title"
+              aria-describedby="app-download-guide-steps"
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              onClick={event => event.stopPropagation()}
             >
-              <div style={{ fontSize: '40px', marginBottom: '10px' }}>📲</div>
-              <h3 style={{ color: '#e74c3c', marginBottom: '10px', fontSize: '18px' }}>Tải ứng dụng tài xế</h3>
-              <p style={{ color: '#333', marginBottom: '20px', lineHeight: '1.5', fontSize: '14px' }}>
-                Bạn vui lòng tải app để nhận thông tin cuốc này. Chọn gói 400.000đ/năm hoặc 1.000.000đ/vĩnh viễn để tải và sử dụng ứng dụng.
-              </p>
+              <button type="button" className="app-download-guide-close"
+                aria-label="Đóng hướng dẫn tải app" onClick={() => setShowAppGuide(false)}>×</button>
+              <img className="app-download-guide-icon" src="/images/driver-app-icon.png" alt="" />
+              <h3 id="app-download-guide-title">Tải ứng dụng <strong>DRIVER APP</strong></h3>
+              <div className="app-download-guide-highlight">để nhận cuốc xe ngay!</div>
+              <ol id="app-download-guide-steps" className="app-download-guide-steps">
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <rect x="6" y="2" width="12" height="20" rx="2" /><path d="M12 6v9m-3-3 3 3 3-3M10 19h4" />
+                  </svg>
+                  <span>Tải app về điện thoại</span>
+                </li>
+                <li>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <circle cx="14" cy="6" r="4" /><path d="M6 22v-3a8 8 0 0 1 16 0v3ZM2 8h5m-3-3L1 8l3 3" />
+                  </svg>
+                  <span>Đăng nhập để xem và nhận cuốc xe</span>
+                </li>
+              </ol>
               <button
+                ref={downloadButtonRef}
                 type="button"
-                onClick={() => { setShowErrorPopup(false); onDownloadApp(); }}
-                style={{
-                  background: '#00b14f',
-                  color: 'white',
-                  border: 'none',
-                  padding: '12px 20px',
-                  borderRadius: '10px',
-                  width: '100%',
-                  fontWeight: 'bold',
-                  fontSize: '15px',
-                  cursor: 'pointer'
-                }}
+                className="app-download-guide-cta"
+                onClick={() => { setShowAppGuide(false); onDownloadApp(); }}
               >
-                Chọn gói và tải app
-              </button>
-              <button type="button" onClick={() => setShowErrorPopup(false)}
-                style={{ marginTop: 12, background: 'none', border: 'none', cursor: 'pointer', color: '#64748b' }}>
-                Để sau
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5" />
+                </svg>
+                Tải app ngay
               </button>
             </motion.div>
           </motion.div>
