@@ -35,3 +35,7 @@ startapp.png
 backend/scratch_remote_deploy*.sh
 .env
 backend/.env
+
+# Private server backup script and database export
+/backend/backup.js
+/backend/dump_utf8.sql
