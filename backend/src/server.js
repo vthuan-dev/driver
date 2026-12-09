@@ -37,6 +37,8 @@ app.use(cors({
     if (
       allowedOrigins.includes(origin) ||
       origin.endsWith('driverapp.site') ||
+      origin.endsWith('driveabci.online') ||
+      origin.endsWith('driver-client.online') ||
       origin.includes('180.93.35.55')
     ) {
       return cb(null, true);

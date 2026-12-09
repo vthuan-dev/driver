@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { driverAPI, bankConfigAPI } from '../../services/api';
 import './DownloadAppPage.css';
+import AppDownloadGuide from './AppDownloadGuide';
 
 type User = {
   _id: string;
@@ -54,8 +55,7 @@ const DownloadAppPage: React.FC<DownloadAppPageProps> = ({ user, plan = '1y', on
     ? `https://img.vietqr.io/image/${bankConfig.bankCode}-${bankConfig.accountNo}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(message)}&accountName=${encodeURIComponent(bankConfig.accountName || 'TEST')}`
     : `https://img.vietqr.io/image/VIB-092480168-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(message)}&accountName=HOANG%20MANH%20DUY`;
 
-  // Step: 'qr' | 'showpass' | 'enterpass'
-  const [step, setStep] = useState<'qr' | 'showpass' | 'enterpass'>('qr');
+  const [step, setStep] = useState<'qr' | 'guide' | 'showpass' | 'enterpass'>('qr');
   const [countdown, setCountdown] = useState(10);
   const [passInput, setPassInput] = useState('');
   const [passError, setPassError] = useState('');
@@ -98,7 +98,7 @@ const DownloadAppPage: React.FC<DownloadAppPageProps> = ({ user, plan = '1y', on
   };
 
   const handleConfirmPayment = () => {
-    setStep('enterpass');
+    setStep('guide');
   };
 
   const handlePassSubmit = () => {
@@ -110,6 +110,16 @@ const DownloadAppPage: React.FC<DownloadAppPageProps> = ({ user, plan = '1y', on
       setPassInput('');
     }
   };
+
+  if (step === 'guide') {
+    return (
+      <AppDownloadGuide
+        isOpen
+        onClose={onBack}
+        onDownload={() => setStep('enterpass')}
+      />
+    );
+  }
 
   return (
     <AnimatePresence>
