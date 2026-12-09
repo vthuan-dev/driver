@@ -83,7 +83,7 @@ exports.getFakeNotifications = async (req, res) => {
   }
 };
 
-// @desc    Direct notification viewers to the app download flow
+// @desc    Reject fake notification acceptance (already claimed by another driver)
 // @route   POST /api/driver/fake-notifications/:id/accept
 // @access  Private (Driver/Customer)
 exports.acceptFakeNotification = async (req, res) => {
@@ -98,12 +98,10 @@ exports.acceptFakeNotification = async (req, res) => {
       });
     }
 
-    // This website directs viewers to the app; it does not assign a ride.
-    return res.status(403).json({
+    // Fake notification is never assigned; tell the app driver another driver claimed it.
+    return res.status(409).json({
       success: false,
-      code: 'APP_DOWNLOAD_REQUIRED',
-      message: 'Bạn vui lòng tải app để nhận thông tin cuốc này.',
-      plans: [{ id: '1y', price: 400000 }, { id: 'lifetime', price: 1000000 }]
+      message: 'Đã có tài xế nhận cuốc, vui lòng đợi cuốc tiếp theo'
     });
   } catch (error) {
     console.error('Error accepting fake notification:', error);
