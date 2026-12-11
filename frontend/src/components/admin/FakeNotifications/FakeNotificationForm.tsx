@@ -115,7 +115,7 @@ const FakeNotificationForm = ({ template, onSubmit, onCancel }: Props) => {
     e.preventDefault();
     
     if (validate()) {
-      onSubmit({ ...formData, displayTime: clock.time, displayDate: clock.date });
+      onSubmit({ ...formData, displayDate: clock.date });
     }
   };
 
@@ -248,11 +248,11 @@ const FakeNotificationForm = ({ template, onSubmit, onCancel }: Props) => {
 
         <div className="form-row">
           <div className="form-group">
-            <label>Giờ hiển thị (tự động)</label>
+            <label>Giờ hiển thị *</label>
             <input
               type="time"
-              value={clock.time}
-              readOnly
+              value={formData.displayTime}
+              onChange={(e) => handleChange('displayTime', e.target.value)}
               required
             />
             {errors.displayTime && <span className="error-text">{errors.displayTime}</span>}
@@ -265,7 +265,7 @@ const FakeNotificationForm = ({ template, onSubmit, onCancel }: Props) => {
               value={clock.date}
               readOnly
             />
-            <span style={{ fontSize: '12px', color: '#6b7280', marginTop: '4px', display: 'block' }}>Ngày và giờ tự cập nhật theo thời gian hiện tại ở Việt Nam.</span>
+            <span style={{ fontSize: '12px', color: '#6b7280', marginTop: '4px', display: 'block' }}>Ngày tự cập nhật theo ngày hiện tại ở Việt Nam. Giờ do bạn chọn.</span>
           </div>
 
           <div className="form-group">

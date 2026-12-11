@@ -19,7 +19,7 @@ const FakeNotificationCard = ({ template, onEdit, onDelete, onToggle }: Props) =
       whileHover={{ y: -4 }}
     >
       <div className="card-header">
-        <span className="time">🕐 {clock.label}</span>
+        <span className="time">🕐 {template.displayTime} · {clock.dateLabel}</span>
         <span className={`status-indicator ${template.isActive ? 'active' : 'inactive'}`}>
           {template.isActive ? '●' : '○'}
         </span>

@@ -25,6 +25,7 @@ export function useVietnamClock() {
   const weekday = now.toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', weekday: 'long' });
   const time = `${part('hour')}:${part('minute')}`;
   const date = `${part('year')}-${part('month')}-${part('day')}`;
-  const label = `${time} · ${weekday.charAt(0).toUpperCase() + weekday.slice(1)}, ${part('day')}/${part('month')}/${part('year')}`;
-  return { time, date, label };
+  const dateLabel = `${weekday.charAt(0).toUpperCase() + weekday.slice(1)}, ${part('day')}/${part('month')}/${part('year')}`;
+  const label = `${time} · ${dateLabel}`;
+  return { time, date, label, dateLabel };
 }

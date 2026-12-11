@@ -144,7 +144,7 @@ const FakeNotificationBanner = ({
               <div className="ride-card-header">
                 <span className="ride-time-wrap">
                   <span className="ride-time-icon">🕐</span>
-                  <span className="ride-time-text">{clock.label}</span>
+                  <span className="ride-time-text">{notification.displayTime} · {clock.dateLabel}</span>
                 </span>
                 <span className="ride-latest-badge" style={{ fontSize: '11px', padding: '3px 8px', fontWeight: 700 }}>
                   ⚡ Cuốc hot

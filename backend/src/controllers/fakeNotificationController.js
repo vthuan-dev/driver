@@ -6,7 +6,7 @@ const { FakeNotification, Admin } = require('../models');
 // @access  Private/Admin
 exports.createTemplate = async (req, res) => {
   try {
-    const { region, startPoint, endPoint, startArea, endArea, startDetail, endDetail, carType, price, isActive, note } = req.body;
+    const { region, startPoint, endPoint, startArea, endArea, startDetail, endDetail, displayTime, carType, price, isActive, note } = req.body;
 
     // Get admin id - ensure it's an integer (not MongoDB ObjectId string)
     const adminId = parseInt(req.user.id) || parseInt(req.user._id);
@@ -26,7 +26,8 @@ exports.createTemplate = async (req, res) => {
       endArea: endArea || null,
       startDetail: startDetail || null,
       endDetail: endDetail || null,
-      ...vietnamClock(),
+      displayDate: vietnamClock().displayDate,
+      displayTime,
       carType,
       price,
       isActive: isActive !== undefined ? isActive : true,
@@ -36,7 +37,7 @@ exports.createTemplate = async (req, res) => {
 
     const data = template.toJSON();
     data._id = data.id;
-    Object.assign(data, vietnamClock());
+    data.displayDate = vietnamClock().displayDate;
 
     res.status(201).json({
       success: true,
@@ -77,7 +78,7 @@ exports.getAllTemplates = async (req, res) => {
     const templates = allTemplates.map(t => {
       const data = t.toJSON();
       data._id = data.id;
-    Object.assign(data, vietnamClock());
+      data.displayDate = vietnamClock().displayDate;
       return data;
     });
 
@@ -119,7 +120,7 @@ exports.getTemplateById = async (req, res) => {
 
     const data = template.toJSON();
     data._id = data.id;
-    Object.assign(data, vietnamClock());
+    data.displayDate = vietnamClock().displayDate;
 
     res.status(200).json({
       success: true,
@@ -139,7 +140,7 @@ exports.getTemplateById = async (req, res) => {
 // @access  Private/Admin
 exports.updateTemplate = async (req, res) => {
   try {
-    const { region, startPoint, endPoint, startArea, endArea, startDetail, endDetail, carType, price, isActive, note } = req.body;
+    const { region, startPoint, endPoint, startArea, endArea, startDetail, endDetail, displayTime, carType, price, isActive, note } = req.body;
 
     const template = await FakeNotification.findByPk(req.params.id);
 
@@ -151,7 +152,8 @@ exports.updateTemplate = async (req, res) => {
     }
 
     // Update fields
-    const updateData = { ...vietnamClock() };
+    const updateData = { displayDate: vietnamClock().displayDate };
+    if (displayTime !== undefined) updateData.displayTime = displayTime;
     if (region !== undefined) updateData.region = region;
     if (startPoint !== undefined) updateData.startPoint = startPoint;
     if (endPoint !== undefined) updateData.endPoint = endPoint;
@@ -168,7 +170,7 @@ exports.updateTemplate = async (req, res) => {
 
     const data = template.toJSON();
     data._id = data.id;
-    Object.assign(data, vietnamClock());
+    data.displayDate = vietnamClock().displayDate;
 
     res.status(200).json({
       success: true,
@@ -240,7 +242,7 @@ exports.toggleTemplate = async (req, res) => {
 
     const data = template.toJSON();
     data._id = data.id;
-    Object.assign(data, vietnamClock());
+    data.displayDate = vietnamClock().displayDate;
 
     res.status(200).json({
       success: true,

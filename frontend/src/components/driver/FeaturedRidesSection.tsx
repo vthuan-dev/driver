@@ -1,3 +1,4 @@
+import { useVietnamClock } from '../../hooks/useVietnamClock';
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { driverFakeNotificationsAPI } from '../../services/api';
@@ -517,6 +518,7 @@ const FeaturedRidesSection = ({
   onRegisterClick: _onRegisterClick,
   onViewAllClick
 }: Props) => {
+  const clock = useVietnamClock();
   const getInitialRides = () => {
     const list = featuredRidesByRegion[region] || featuredRidesByRegion.north;
     return limit ? list.slice(0, limit) : list;
@@ -599,11 +601,7 @@ const FeaturedRidesSection = ({
       <AnimatePresence mode="wait">
         <div className="featured-rides-list" key={region}>
           {rides.map((notification, index) => {
-            const dateObj = notification.displayDate ? new Date(notification.displayDate) : new Date();
-            const weekday = dateObj.toLocaleDateString('vi-VN', { weekday: 'long' });
-            const weekdayCap = weekday.charAt(0).toUpperCase() + weekday.slice(1);
-            const dateStr = dateObj.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
-            const timeString = `${notification.displayTime || '04:00'} · ${weekdayCap}, ${dateStr}`;
+            const timeString = `${notification.displayTime || '04:00'} · ${clock.dateLabel}`;
             const itemKey = String(notification._id || notification.id || `ride-${index}`);
 
             return (

@@ -30,7 +30,7 @@ exports.getFakeNotifications = async (req, res) => {
     const templates = templatesList.map(t => {
       const data = t.toJSON();
       data._id = data.id;
-      Object.assign(data, vietnamClock());
+      data.displayDate = vietnamClock().displayDate;
       return data;
     });
 
