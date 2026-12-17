@@ -518,7 +518,7 @@ const FeaturedRidesSection = ({
   onRegisterClick: _onRegisterClick,
   onViewAllClick
 }: Props) => {
-  const clock = useVietnamClock();
+  const clock = useVietnamClock(1);
   const getInitialRides = () => {
     const list = featuredRidesByRegion[region] || featuredRidesByRegion.north;
     return limit ? list.slice(0, limit) : list;

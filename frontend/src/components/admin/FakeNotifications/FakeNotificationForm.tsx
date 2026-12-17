@@ -48,7 +48,7 @@ const provincesByRegion: Record<string, string[]> = {
 };
 
 const FakeNotificationForm = ({ template, onSubmit, onCancel }: Props) => {
-  const clock = useVietnamClock();
+  const clock = useVietnamClock(1);
   const [formData, setFormData] = useState<FormData>({
     region: 'north',
     startPoint: '',
@@ -259,13 +259,13 @@ const FakeNotificationForm = ({ template, onSubmit, onCancel }: Props) => {
           </div>
 
           <div className="form-group">
-            <label>Ngày hiển thị (tự động)</label>
+            <label>Ngày hiển thị (ngày mai)</label>
             <input
               type="date"
               value={clock.date}
               readOnly
             />
-            <span style={{ fontSize: '12px', color: '#6b7280', marginTop: '4px', display: 'block' }}>Ngày tự cập nhật theo ngày hiện tại ở Việt Nam. Giờ do bạn chọn.</span>
+            <span style={{ fontSize: '12px', color: '#6b7280', marginTop: '4px', display: 'block' }}>Ngày tự cập nhật thành ngày mai theo giờ Việt Nam. Giờ do bạn chọn.</span>
           </div>
 
           <div className="form-group">

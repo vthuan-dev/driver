@@ -26,7 +26,7 @@ exports.createTemplate = async (req, res) => {
       endArea: endArea || null,
       startDetail: startDetail || null,
       endDetail: endDetail || null,
-      displayDate: vietnamClock().displayDate,
+      displayDate: vietnamClock(new Date(), 1).displayDate,
       displayTime,
       carType,
       price,
@@ -37,7 +37,7 @@ exports.createTemplate = async (req, res) => {
 
     const data = template.toJSON();
     data._id = data.id;
-    data.displayDate = vietnamClock().displayDate;
+    data.displayDate = vietnamClock(new Date(), 1).displayDate;
 
     res.status(201).json({
       success: true,
@@ -78,7 +78,7 @@ exports.getAllTemplates = async (req, res) => {
     const templates = allTemplates.map(t => {
       const data = t.toJSON();
       data._id = data.id;
-      data.displayDate = vietnamClock().displayDate;
+      data.displayDate = vietnamClock(new Date(), 1).displayDate;
       return data;
     });
 
@@ -120,7 +120,7 @@ exports.getTemplateById = async (req, res) => {
 
     const data = template.toJSON();
     data._id = data.id;
-    data.displayDate = vietnamClock().displayDate;
+    data.displayDate = vietnamClock(new Date(), 1).displayDate;
 
     res.status(200).json({
       success: true,
@@ -152,7 +152,7 @@ exports.updateTemplate = async (req, res) => {
     }
 
     // Update fields
-    const updateData = { displayDate: vietnamClock().displayDate };
+    const updateData = { displayDate: vietnamClock(new Date(), 1).displayDate };
     if (displayTime !== undefined) updateData.displayTime = displayTime;
     if (region !== undefined) updateData.region = region;
     if (startPoint !== undefined) updateData.startPoint = startPoint;
@@ -170,7 +170,7 @@ exports.updateTemplate = async (req, res) => {
 
     const data = template.toJSON();
     data._id = data.id;
-    data.displayDate = vietnamClock().displayDate;
+    data.displayDate = vietnamClock(new Date(), 1).displayDate;
 
     res.status(200).json({
       success: true,
@@ -242,7 +242,7 @@ exports.toggleTemplate = async (req, res) => {
 
     const data = template.toJSON();
     data._id = data.id;
-    data.displayDate = vietnamClock().displayDate;
+    data.displayDate = vietnamClock(new Date(), 1).displayDate;
 
     res.status(200).json({
       success: true,

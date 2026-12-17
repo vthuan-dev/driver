@@ -10,7 +10,7 @@ type Props = {
 };
 
 const FakeNotificationCard = ({ template, onEdit, onDelete, onToggle }: Props) => {
-  const clock = useVietnamClock();
+  const clock = useVietnamClock(1);
   return (
     <motion.div 
       className={`fake-notification-card ${template.isActive ? 'active' : 'inactive'}`}

@@ -28,7 +28,7 @@ const FakeNotificationBanner = ({
 }: Props) => {
   const [fakeNotifications, setFakeNotifications] = useState<any[]>([]);
   const [loadingNotifications, setLoadingNotifications] = useState(false);
-  const clock = useVietnamClock();
+  const clock = useVietnamClock(1);
   const [showAppGuide, setShowAppGuide] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
